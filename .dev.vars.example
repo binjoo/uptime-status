@@ -1,0 +1,29 @@
+# 复制为 .dev.vars 后填入本地开发用的值。.dev.vars 已在 .gitignore 中，不会被提交。
+# 生产环境请改用 `npx wrangler secret put UPTIMEROBOT_API_KEY`，不要提交任何真实密钥。
+
+# UptimeRobot → My Settings → API Settings 生成只读（Read-Only）Key
+UPTIMEROBOT_API_KEY=ur_your_read_only_key
+
+# 站点信息（也可以用 wrangler.jsonc 的 vars 配置）
+SITE_TITLE=Uptime Status
+SITE_DESCRIPTION=服务可用性监控
+SITE_TIMEZONE=Asia/Shanghai
+SITE_LINKS=[{"label":"Blog","url":"https://example.com"}]
+
+# 数据刷新与页面轮询间隔（秒）
+REFRESH_SECONDS=300
+
+# 统计窗口天数（7–365，默认 90）：决定日条数量、日志起点与 MTBF/可用率口径
+# MONITOR_DAYS=90
+
+# KV 命名空间名称（用于部署命名与 /api/health 展示，快照键固定）
+# KV_NAME=UPTIME_STATUS
+
+# 监控黑白名单：只填监控 ID，半角逗号分隔（填名称不生效）
+# 只配黑名单 = 除黑名单外全部显示；只配白名单 = 只显示白名单；
+# 两者都配 = 白名单 ∩ 非黑名单。
+# MONITOR_WHITELIST=1234123,123645343
+# MONITOR_BLACKLIST=234234
+
+# 无 API Key 时用内置演示数据预览界面（1/true/yes），演示数据包含 UP / DOWN / PAUSED 三种状态
+# MOCK=1

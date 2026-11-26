@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "uptime-status",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+
+  // Cloudflare Workers 免费计划即可运行：
+  //   静态资产（public/）由 Workers Static Assets 提供，不计入 Worker CPU
+  //   /api/* 由 Worker 处理（run_worker_first 保证 API 请求不落到静态资源）
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // 免费 KV：100k 读/天、1k 写/天。每 5 分钟写一次 ≈ 288 次/天。
+  // 创建：npx wrangler kv namespace create UPTIME_STATUS
+  // 把下面 id 换成命令输出的 id（本地开发可先保留占位值）。
+  "kv_namespaces": [
+    { "binding": "STATUS_KV", "id": "00000000000000000000000000000000" }
+  ],
+
+  // 免费 Cron Triggers。修改刷新频率时同步调整这里与 REFRESH_SECONDS。
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+
+  "observability": { "enabled": true },
+
+  // 站点级配置（非敏感）。敏感值请用 `wrangler secret put UPTIMEROBOT_API_KEY`。
+  "vars": {
+    "SITE_TITLE": "Uptime Status",
+    "SITE_DESCRIPTION": "服务可用性监控",
+    "SITE_TIMEZONE": "Asia/Shanghai",
+    "REFRESH_SECONDS": "300",
+    "KV_NAME": "UPTIME_STATUS",
+    // 统计窗口天数（7–365，默认 90）：决定日条数量、日志起点与 MTBF/可用率口径
+    // "MONITOR_DAYS": "90",
+    "SITE_LINKS": "[{\"label\":\"Blog\",\"url\":\"https://example.com\"}]"
+    // 监控黑白名单：只填监控 ID，半角逗号分隔，取消注释后生效。
+    // 只配黑名单 = 除黑名单外全部显示；只配白名单 = 只显示白名单；两者都配 = 白名单 ∩ 非黑名单。
+    // "MONITOR_WHITELIST": "1234123,123645343",
+    // "MONITOR_BLACKLIST": "234234"
+  }
+}

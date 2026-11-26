@@ -1,0 +1,13 @@
+字体文件来自 @fontsource（SIL Open Font License 1.1）：
+
+  Inter
+  Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+  https://github.com/rsms/inter
+
+  JetBrains Mono
+  Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+  https://github.com/JetBrains/JetBrainsMono
+
+SIL Open Font License 1.1: https://openfontlicense.org/
+
+只包含 latin 子集；中文自动回退到系统的中文字体。

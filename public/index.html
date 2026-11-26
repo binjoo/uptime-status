@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070a12">
+<title>Uptime Status</title>
+<meta name="description" content="服务可用性监控">
+<script src="theme-init.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css?v=38">
+</head>
+<body>
+<div class="console">
+  <div class="banner" id="banner" hidden><span class="mk"></span><span id="banner-text"></span></div>
+
+  <header class="bar">
+    <div class="brand">
+      <span class="glyph">◤</span><span id="brand-name">UPTIME STATUS</span>
+      <span class="live" id="live"><i></i>LIVE</span>
+    </div>
+    <div class="ribbon" id="ribbon" aria-label="各服务当前状态"></div>
+    <div class="bar-r">
+      <span class="st-mode" id="mode" role="group" aria-label="明暗主题"></span>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-live="polite">
+    <div class="kpi"><small>SERVICES · 服务总数</small><b>--</b></div>
+    <div class="kpi"><small>UP · 正常</small><b class="ok">--</b></div>
+    <div class="kpi"><small>DOWN · 故障</small><b class="dim">--</b></div>
+    <div class="kpi"><small>PAUSED · 已暂停</small><b class="dim">--</b></div>
+    <div class="state"><span class="led"></span><div><b>ACQUIRING TELEMETRY · 正在获取数据</b><span>INITIALIZING</span></div></div>
+  </section>
+
+  <div class="body">
+    <section class="matrix">
+      <div class="ph">
+        <h2>服务矩阵<small>SERVICE MATRIX</small></h2>
+        <div class="tabs" id="tabs"></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="tiles-empty" id="tiles-empty" hidden>NO SERVICES · 暂无数据</div>
+    </section>
+
+    <aside class="log">
+      <div class="ph"><h2>事件日志<small>EVENT LOG</small></h2></div>
+      <ol id="log"><li class="log-empty">LOADING EVENT STREAM<br>正在读取事件日志</li></ol>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <div class="foot-l">
+      <span class="credit">© 2026 <b>UptimeStatus</b> · 基于 <a href="https://uptimerobot.com/api/" target="_blank" rel="noopener noreferrer">UptimeRobot API</a> 开发</span>
+      <span class="links" id="links"></span>
+    </div>
+    <span class="foot-sync">LAST SYNC <span data-live="updated">--:--:--</span> · NEXT SYNC IN <span data-live="left">--:--</span></span>
+  </footer>
+</div>
+
+<div class="boot" id="boot">
+  <div class="boot-in">
+    <span class="glyph">◤</span>
+    <b id="boot-name">UPTIME STATUS</b>
+    <span class="boot-line">ACQUIRING TELEMETRY<i class="dots"></i></span>
+  </div>
+</div>
+
+<div class="fatal" id="fatal" hidden>
+  <div class="fatal-in">
+    <small>LINK LOST</small>
+    <h2>无法获取监控数据</h2>
+    <p id="fatal-msg">数据源暂时不可用，请稍后重试。</p>
+    <button type="button" id="fatal-retry">重新连接</button>
+  </div>
+</div>
+
+<noscript><div class="noscript">此页面需要 JavaScript 才能展示监控状态。</div></noscript>
+<script src="app.js?v=38" defer></script>
+</body>
+</html>
