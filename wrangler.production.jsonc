@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "uptime-status",
+  "account_id": "4826f88235d7c9c3cfdae241d57fb22a",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "kv_namespaces": [
+    { "binding": "STATUS_KV", "id": "4e2beaaccafb43eb8420b7921e124268" }
+  ],
+
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+
+  "observability": { "enabled": true },
+
+  "routes": [
+    { "pattern": "status.528080.xyz", "custom_domain": true }
+  ],
+
+  "vars": {
+    "SITE_LINKS": "[{\"label\":\"嘀咕\",\"url\":\"https://digu.plus\"}]"
+  }
+}

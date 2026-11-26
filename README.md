@@ -93,6 +93,24 @@ npm run deploy
 
 > KV 免费额度为 1,000 写/天。默认 5 分钟刷新约 288 次/天，仍在额度内；调整 `triggers.crons` 时同步修改 `REFRESH_SECONDS`。
 
+### 8. 自动部署（可选）
+
+仓库包含 `.github/workflows/deploy.yml`：推送 `main` 后自动执行 `wrangler deploy --config wrangler.production.jsonc`。
+
+首次启用需在 GitHub 仓库添加 Secret：
+
+`Settings → Secrets and variables → Actions → New repository secret`，名称 `CLOUDFLARE_API_TOKEN`。
+
+Token 建议权限：
+
+- Account → Workers Scripts → Edit
+- Account → Workers KV Storage → Edit
+- Zone → Workers Routes → Edit（自定义域名）
+- Zone → DNS → Edit（可选，绑定自定义域名时）
+
+未配置 Secret 时工作流会跳过部署并给出警告；配置后可在 Actions 页面手动运行，或再次 push 触发。
+`wrangler.production.jsonc` 保存本次部署使用的 KV id、自定义域名与 vars，`wrangler.jsonc` 仍是通用模板。
+
 ## 本地开发
 
 ```bash
