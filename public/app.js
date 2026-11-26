@@ -350,16 +350,12 @@
     if (!values.length) return '';
     var initial = animate === true;
     var max = Math.max.apply(null, values), min = Math.min.apply(null, values), span = max - min || 1;
-    var total = 0;
-    for (var k = 0; k < values.length; k++) total += values[k];
-    var mean = total / values.length;
     var t0 = points[0][0], t1 = points[points.length - 1][0] || t0 + 1;
     var x = function (t) { return ((t - t0) / (t1 - t0)) * W; };
     var y = function (v) { return 3 + (1 - (v - min) / span) * (H - 6); };
     var opts = { smooth: true, yMinPx: 3, yMaxPx: H - 3 };
     var svg = '<svg class="st-spark' + (initial ? ' st-spark-initial' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
     if (area) svg += '<path class="s-area" vector-effect="non-scaling-stroke" d="' + linePath(points, x, y, Object.assign({ close: true, basePx: H }, opts)) + '"/>';
-    svg += '<line class="s-avg" vector-effect="non-scaling-stroke" x1="0" x2="' + W + '" y1="' + y(mean).toFixed(1) + '" y2="' + y(mean).toFixed(1) + '"/>';
     svg += (initial ? '<g class="s-draw">' : '<g>') + '<path class="s-line" vector-effect="non-scaling-stroke" d="' + linePath(points, x, y, opts) + '"/></g></svg>';
     return svg;
   }

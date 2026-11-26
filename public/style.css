@@ -14,7 +14,7 @@
   --shadow-lg:0 50px 140px rgba(0,0,0,.7);--backdrop:rgba(3,6,12,.76);
   --on-green:#052e1f;--on-red:#2a0509;
   --card:var(--panel);
-  --ch-grid:#1b2538;--ch-label:var(--mute);--ch-avg:#596780;--ch-line:#2dd4ee;--ch-area:#2dd4ee;--ch-area-top:.3;--ch-cross:#596780;
+  --ch-grid:#1b2538;--ch-label:var(--mute);--ch-line:#2dd4ee;--ch-area:#2dd4ee;--ch-area-top:.3;--ch-cross:#596780;
   --sp-line:#35d99a;--sp-area:rgba(53,217,154,.13);
   --tip-bg:#e3eaf4;--tip-fg:#0a0f1b;--tip-shadow:0 8px 28px rgba(0,0,0,.45);
   --mode-bg:#0e1626;--mode-fg:#8c9ab2;--mode-on-bg:#e3eaf4;--mode-on-fg:#0a0f1b;
@@ -39,7 +39,7 @@
   --shadow-lg:0 24px 70px rgba(15,23,42,.22);--backdrop:rgba(15,23,42,.45);
   --on-green:#01180d;--on-red:#fff;
   --card:var(--panel);
-  --ch-grid:#e6ebf2;--ch-label:var(--mute);--ch-avg:#8493a8;--ch-line:#0e7490;--ch-area:#0e7490;--ch-area-top:.16;--ch-cross:#64738b;
+  --ch-grid:#e6ebf2;--ch-label:var(--mute);--ch-line:#0e7490;--ch-area:#0e7490;--ch-area-top:.16;--ch-cross:#64738b;
   --sp-line:#059669;--sp-area:rgba(5,150,105,.12);
   --tip-bg:#0c1424;--tip-fg:#fff;--tip-shadow:0 8px 24px rgba(15,23,42,.18);
   --mode-bg:#e6ebf3;--mode-fg:#45546b;--mode-on-bg:#fff;--mode-on-fg:#0c1424;
@@ -206,9 +206,7 @@ button{font:inherit;color:inherit}
 .st-spark .s-line{fill:none;stroke:var(--sp-line);stroke-width:1.5;stroke-linejoin:round}
 .st-spark-initial .s-draw{animation:spark-wipe 1.1s cubic-bezier(.22,.8,.3,1) both}
 .st-spark-initial .s-area{fill:var(--sp-area);stroke:none;animation:chart-fade .9s .15s ease both}
-.st-spark-initial .s-avg{stroke:var(--ch-avg);stroke-width:1;stroke-dasharray:3 3;animation:chart-fade .6s .45s ease both}
 .spark .s-area{fill:var(--sp-area);stroke:none}
-.spark .s-avg{stroke:var(--ch-avg);stroke-width:1;stroke-dasharray:3 3}
 .spark .st-spark.spark-live{animation:spark-slide-in .55s cubic-bezier(.22,.8,.3,1) both}
 .spark-ghost{position:absolute;inset:0;pointer-events:none;overflow:hidden;animation:spark-ghost-out .55s ease both}
 .spark-ghost .st-spark{display:block;width:100%;height:100%}
