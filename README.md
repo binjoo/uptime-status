@@ -21,7 +21,7 @@
 
 ### 1. 准备
 
-- Node.js 20+
+- Node.js 22.12+（GitHub Actions 使用 Node 26）
 - Cloudflare 账户
 - UptimeRobot 只读（Read-Only）API Key：UptimeRobot → My Settings → API Settings
 
