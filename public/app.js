@@ -29,6 +29,7 @@
     nextPollAt: 0,
     rollValues: {},
     logFilter: null,
+    sheetOpen: false,
     lastFetch: 0,
     sparkSeen: {},
     sparkPoints: {},
@@ -243,6 +244,9 @@
   /* ---------------- 提示气泡 ---------------- */
 
   var tipEl = null, tipCur = null;
+  /* 滚动会让指针下方的元素改变，浏览器随即补发 mouseover，
+     导致提示在滚动后自己弹出来。要求指针真实移动过才允许 hover 提示。 */
+  var tipArmed = true;
 
   function dayTip(mid, index) {
     var monitor = byId[mid];
@@ -286,17 +290,30 @@
     if (tipEl) tipEl.classList.remove('on');
     tipCur = null;
   }
+  /* 只有真正支持悬停的设备才用 hover 提示。触屏点按会合成 mouseover，
+     滚动时日条也会重新触发，导致提示反复弹出并遮挡卡片内容。 */
+  var canHover = !!(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches);
+
   document.addEventListener('mouseover', function (event) {
+    if (!canHover || !tipArmed) return;
     var target = event.target.closest ? event.target.closest('[data-tip],[data-mid]') : null;
     if (target && target !== tipCur) tipShow(target);
     else if (!target && tipCur) tipHide();
   });
+  /* 真实移动指针才重新允许 hover 提示；滚动补发的 mouseover 不带 mousemove */
+  document.addEventListener('mousemove', function () { tipArmed = true; }, { passive: true });
   document.addEventListener('touchstart', function (event) {
-    var target = event.target.closest ? event.target.closest('[data-tip],[data-mid]') : null;
+    /* 触屏只对显式 data-tip 生效；日条（data-mid）仅 12px 高，
+       点按会与卡片的"筛选日志"动作冲突并遮挡内容 */
+    var target = event.target.closest ? event.target.closest('[data-tip]') : null;
     if (target && target !== tipCur) tipShow(target);
     else tipHide();
   }, { passive: true });
-  document.addEventListener('scroll', tipHide, true);
+  /* 滚动期间先收起，并暂停 hover，直到指针再次移动 */
+  document.addEventListener('scroll', function () {
+    tipArmed = false;
+    tipHide();
+  }, true);
 
   /* ---------------- SVG 图表 ---------------- */
 
@@ -628,11 +645,77 @@
     }
   }
 
-  function toggleLogFilter(id) {
-    state.logFilter = state.logFilter === id ? null : id;
-    updateTileSelection();
-    updateRibbonSelection();
-    renderLog(true);
+  /* 移动端把事件日志做成底部上滑抽屉：
+     页面上不再保留日志区，首屏空间全部让给服务卡片。
+     点卡片 = 打开抽屉并只看该服务；右下角悬浮按钮 = 打开全部事件。 */
+  function isSheetMode() {
+    return !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
+  }
+
+  function setSheetOpen(open) {
+    var panel = $('#log-panel');
+    var backdrop = $('#sheet-backdrop');
+    var fab = $('#log-fab');
+    if (!panel) return;
+    state.sheetOpen = !!open;
+    panel.classList.toggle('is-open', state.sheetOpen);
+    if (backdrop) backdrop.hidden = !state.sheetOpen || !isSheetMode();
+    if (fab) fab.setAttribute('aria-expanded', String(state.sheetOpen));
+    document.body.classList.toggle('sheet-open', state.sheetOpen && isSheetMode());
+    if (!state.sheetOpen) tipHide();
+    updateFabAway();
+  }
+
+  /* 已经滚到页脚附近时淡出悬浮入口，页脚就不需要为它留白 */
+  function updateFabAway() {
+    if (!isSheetMode()) { document.body.classList.remove('fab-away'); return; }
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    document.body.classList.toggle('fab-away', window.scrollY >= max - 90);
+  }
+
+  (function bindFabAway() {
+    if (!window.requestAnimationFrame) return;
+    var queued = false;
+    window.addEventListener('scroll', function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; updateFabAway(); });
+    }, { passive: true });
+    window.addEventListener('resize', function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; updateFabAway(); });
+    }, { passive: true });
+  })();
+
+  /* 事件范围下拉：首项"全部事件"，其余是各服务名。
+     保留原生 select，手机端唤起系统弹窗选择，桌面端是普通下拉。
+     服务列表变化时才重建选项，避免每次刷新都重置选择状态。 */
+  function renderLogScope() {
+    var sel = $('#log-scope');
+    if (!sel) return;
+    var monitors = state.data && Array.isArray(state.data.monitors) ? state.data.monitors : [];
+    var incidents = state.data && Array.isArray(state.data.incidents) ? state.data.incidents : [];
+    var wanted = monitors.map(function (monitor) { return String(monitor.id); }).join(',');
+    if (sel.getAttribute('data-sig') !== wanted) {
+      var html = '<option value="all">全部事件</option>';
+      html += monitors.map(function (monitor) {
+        var count = incidents.filter(function (incident) { return incident.monitorId === monitor.id; }).length;
+        return '<option value="' + monitor.id + '">' + esc(monitor.name) + '（' + count + '）</option>';
+      }).join('');
+      sel.innerHTML = html;
+      sel.setAttribute('data-sig', wanted);
+    }
+    sel.value = state.logFilter ? String(state.logFilter) : 'all';
+  }
+
+  function updateFabCount() {
+    var fabN = $('#fab-n');
+    var fab = $('#log-fab');
+    if (!fabN) return;
+    var all = state.data && Array.isArray(state.data.incidents) ? state.data.incidents : [];
+    fabN.textContent = String(all.length);
+    if (fab) fab.hidden = !isSheetMode();
   }
 
   /* ---------------- 渲染：事件日志 ---------------- */
@@ -646,6 +729,9 @@
     var list = $('#log');
     var scroll = resetScroll ? 0 : list.scrollTop;
     var monitorDays = Number(data.monitorDays) || 90;
+
+    renderLogScope();
+    updateFabCount();
 
     list.classList.toggle('is-empty', incidents.length === 0);
 
@@ -729,6 +815,10 @@
     renderLog();
     renderFooter();
     syncBanner();
+    /* 手机端抽屉默认收起，只留悬浮入口 */
+    var fab = $('#log-fab');
+    if (fab) fab.hidden = !isSheetMode();
+    setSheetOpen(isSheetMode() ? state.sheetOpen : false);
     tick();
   }
 
@@ -844,6 +934,7 @@
   document.addEventListener('click', function (event) {
     var tab = event.target.closest ? event.target.closest('[data-f]') : null;
     if (tab) {
+      tipHide();
       state.filter = tab.getAttribute('data-f');
       state.logFilter = null;
       renderTabs();
@@ -852,17 +943,106 @@
       renderLog(true);
       return;
     }
+
+    /* 点服务卡：手机端打开抽屉并只看该服务；桌面端沿用原地筛选 */
     var filterTarget = event.target.closest ? event.target.closest('[data-filter-id]') : null;
     if (filterTarget) {
-      toggleLogFilter(Number(filterTarget.getAttribute('data-filter-id')));
+      tipHide();
+      var id = Number(filterTarget.getAttribute('data-filter-id'));
+      if (isSheetMode()) {
+        state.logFilter = id;
+        updateTileSelection();
+        updateRibbonSelection();
+        renderLog(true);
+        setSheetOpen(true);
+      } else {
+        state.logFilter = state.logFilter === id ? null : id;
+        updateTileSelection();
+        updateRibbonSelection();
+        renderLog(true);
+      }
       return;
     }
+
+    /* 事件范围下拉：点按交给系统弹窗处理，不做额外响应 */
+    if (event.target.closest ? event.target.closest('#log-scope') : null) return;
+
+    /* 右下角悬浮入口：打开全部事件 */
+    if (event.target.closest('#log-fab')) {
+      state.logFilter = null;
+      updateTileSelection();
+      updateRibbonSelection();
+      renderLog(true);
+      setSheetOpen(true);
+      return;
+    }
+
+    /* 点遮罩关闭抽屉 */
+    if (event.target.closest('#sheet-backdrop')) {
+      setSheetOpen(false);
+      return;
+    }
+
+    /* 其它位置点按也收起残留气泡 */
+    if (!(event.target.closest && event.target.closest('[data-tip]'))) tipHide();
 
     if (event.target.closest('#fatal-retry')) {
       hideFatal();
       fetchStatus();
     }
   });
+
+  /* 事件范围下拉：选中服务即按该服务过滤，"全部事件"回到全量 */
+  document.addEventListener('change', function (event) {
+    var sel = event.target;
+    if (!sel || sel.id !== 'log-scope') return;
+    var value = sel.value;
+    state.logFilter = !value || value === 'all' ? null : Number(value);
+    updateTileSelection();
+    updateRibbonSelection();
+    renderLog(true);
+  });
+
+  /* 抽屉拖拽把手：下滑关闭 */
+  (function bindSheetDrag() {
+    var grip = $('#log-grip');
+    var panel = $('#log-panel');
+    if (!grip || !panel) return;
+    var startY = 0, dragging = false;
+    grip.addEventListener('pointerdown', function (event) {
+      dragging = true;
+      startY = event.clientY;
+      grip.setPointerCapture && grip.setPointerCapture(event.pointerId);
+    });
+    grip.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      var dy = event.clientY - startY;
+      if (dy > 0) panel.style.transform = 'translateY(' + Math.min(dy, 200) + 'px)';
+    });
+    grip.addEventListener('pointerup', function (event) {
+      if (!dragging) return;
+      dragging = false;
+      panel.style.transform = '';
+      if (event.clientY - startY > 60) setSheetOpen(false);
+    });
+    grip.addEventListener('pointercancel', function () {
+      dragging = false;
+      panel.style.transform = '';
+    });
+  })();
+
+  /* 视口跨过断点时同步抽屉状态，避免桌面残留遮罩 */
+  if (window.matchMedia) {
+    var sheetMedia = window.matchMedia('(max-width:900px)');
+    var onSheetMedia = function () {
+      var fab = $('#log-fab');
+      if (fab) fab.hidden = !sheetMedia.matches;
+      if (!sheetMedia.matches) setSheetOpen(false);
+      else setSheetOpen(state.sheetOpen);
+    };
+    if (sheetMedia.addEventListener) sheetMedia.addEventListener('change', onSheetMedia);
+    else if (sheetMedia.addListener) sheetMedia.addListener(onSheetMedia);
+  }
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;

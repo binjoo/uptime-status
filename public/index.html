@@ -9,7 +9,7 @@
 <meta name="description" content="服务可用性监控">
 <script src="theme-init.js"></script>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=51">
 </head>
 <body>
 <div class="console">
@@ -44,15 +44,28 @@
       <div class="tiles-empty" id="tiles-empty" hidden>NO SERVICES · 暂无数据</div>
     </section>
 
-    <aside class="log">
-      <div class="ph"><h2>事件日志<small>EVENT LOG</small></h2></div>
+    <aside class="log" id="log-panel" aria-label="事件日志">
+      <div class="log-grip" id="log-grip" aria-hidden="true"></div>
+      <div class="ph">
+        <h2>事件日志<small>EVENT LOG</small></h2>
+        <div class="log-scope">
+          <select id="log-scope" class="log-select" aria-label="事件范围"></select>
+        </div>
+      </div>
       <ol id="log"><li class="log-empty">LOADING EVENT STREAM<br>正在读取事件日志</li></ol>
     </aside>
   </div>
 
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+
+  <button type="button" class="log-fab" id="log-fab" aria-label="查看全部事件日志" aria-expanded="false" aria-controls="log-panel">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span class="fab-n" id="fab-n">--</span>
+  </button>
+
   <footer class="foot">
     <div class="foot-l">
-      <span class="credit">© 2026 <b>UptimeStatus</b> · 基于 <a href="https://uptimerobot.com/api/" target="_blank" rel="noopener noreferrer">UptimeRobot API</a> 开发</span>
+      <span class="credit">© 2026 <b>UptimeStatus</b><span class="credit-api"> · 基于 <a href="https://uptimerobot.com/api/" target="_blank" rel="noopener noreferrer">UptimeRobot API</a> 开发</span></span>
       <span class="links" id="links"></span>
     </div>
     <span class="foot-sync">LAST SYNC <span data-live="updated">--:--:--</span> · NEXT SYNC IN <span data-live="left">--:--</span></span>
@@ -77,6 +90,6 @@
 </div>
 
 <noscript><div class="noscript">此页面需要 JavaScript 才能展示监控状态。</div></noscript>
-<script src="app.js?v=38" defer></script>
+<script src="app.js?v=47" defer></script>
 </body>
 </html>
