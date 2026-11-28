@@ -711,27 +711,6 @@
     }, { passive: true });
   })();
 
-  /* 事件范围下拉：首项"全部事件"，其余是各服务名。
-     保留原生 select，手机端唤起系统弹窗选择，桌面端是普通下拉。
-     服务列表变化时才重建选项，避免每次刷新都重置选择状态。 */
-  function renderLogScope() {
-    var sel = $('#log-scope');
-    if (!sel) return;
-    var monitors = state.data && Array.isArray(state.data.monitors) ? state.data.monitors : [];
-    var incidents = state.data && Array.isArray(state.data.incidents) ? state.data.incidents : [];
-    var wanted = monitors.map(function (monitor) { return String(monitor.id); }).join(',');
-    if (sel.getAttribute('data-sig') !== wanted) {
-      var html = '<option value="all">全部事件</option>';
-      html += monitors.map(function (monitor) {
-        var count = incidents.filter(function (incident) { return incident.monitorId === monitor.id; }).length;
-        return '<option value="' + monitor.id + '">' + esc(monitor.name) + '（' + count + '）</option>';
-      }).join('');
-      sel.innerHTML = html;
-      sel.setAttribute('data-sig', wanted);
-    }
-    sel.value = state.logFilter ? String(state.logFilter) : 'all';
-  }
-
   function updateFabCount() {
     var fabN = $('#fab-n');
     var fab = $('#log-fab');
@@ -753,7 +732,6 @@
     var scroll = resetScroll ? 0 : list.scrollTop;
     var monitorDays = Number(data.monitorDays) || 90;
 
-    renderLogScope();
     updateFabCount();
 
     list.classList.toggle('is-empty', incidents.length === 0);
@@ -998,9 +976,6 @@
       return;
     }
 
-    /* 事件范围下拉：点按交给系统弹窗处理，不做额外响应 */
-    if (event.target.closest ? event.target.closest('#log-scope') : null) return;
-
     /* 右下角悬浮入口：打开全部事件 */
     if (event.target.closest('#log-fab')) {
       state.logFilter = null;
@@ -1024,17 +999,6 @@
       hideFatal();
       fetchStatus();
     }
-  });
-
-  /* 事件范围下拉：选中服务即按该服务过滤，"全部事件"回到全量 */
-  document.addEventListener('change', function (event) {
-    var sel = event.target;
-    if (!sel || sel.id !== 'log-scope') return;
-    var value = sel.value;
-    state.logFilter = !value || value === 'all' ? null : Number(value);
-    updateTileSelection();
-    updateRibbonSelection();
-    renderLog(true);
   });
 
   /* 抽屉拖拽把手：下滑关闭 */

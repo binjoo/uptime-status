@@ -175,25 +175,6 @@ button{font:inherit;color:inherit}
 .log{border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:var(--panel)}
 .log > .ph{flex:none}
 .log-grip,.log-fab,.sheet-backdrop{display:none}
-.log-scope{display:flex;gap:2px;flex:1 1 auto;min-width:0;justify-content:flex-end}
-/* 服务下拉：保留原生 select，手机端唤起系统弹窗选择，
-   桌面端是普通下拉；外观去掉系统默认样式以贴合主题 */
-.log-select{
-  flex:0 1 auto;min-width:0;max-width:190px;
-  height:30px;padding:0 24px 0 9px;
-  border:1px solid var(--line);border-radius:3px;
-  background:var(--panel2);color:var(--ink);
-  font:500 12px/1 var(--mono);letter-spacing:.04em;
-  cursor:pointer;appearance:none;-webkit-appearance:none;
-  text-overflow:ellipsis;white-space:nowrap;
-  background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);
-  background-position:calc(100% - 13px) 50%,calc(100% - 9px) 50%;
-  background-size:4px 4px,4px 4px;background-repeat:no-repeat;
-  transition:border-color .15s;
-}
-.log-select:hover{border-color:var(--cyan)}
-.log-select:focus-visible{border-color:var(--cyan);outline:none}
-.log-select option{background:var(--panel);color:var(--ink)}
 .log ol{list-style:none;margin:0;padding:0;flex:1 1 auto;min-height:0;overflow:auto;max-height:none;overscroll-behavior:contain}
 .log ol.is-empty{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .log ol.is-empty .log-empty{padding:0 20px;width:100%}
