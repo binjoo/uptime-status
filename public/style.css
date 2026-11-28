@@ -117,9 +117,14 @@ button{font:inherit;color:inherit}
 /* ---------- 主体 ---------- */
 .body{display:grid;grid-template-columns:minmax(0,1fr) 400px;flex:1 1 auto;align-items:stretch;min-height:0;overflow:hidden}
 .matrix{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:0 20px;border-bottom:1px solid var(--line);flex:none}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:0 20px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
 .ph h2{margin:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;white-space:nowrap}
 .ph h2 small{font:500 12px/1 var(--mono);color:var(--mute);letter-spacing:.1em}
+/* 标签筛选：点一下只看带该标签的服务，再点一下取消 */
+.tag-filter{display:flex;gap:4px;flex-wrap:wrap;flex:0 1 auto;min-width:0;justify-content:flex-end}
+.tag-filter button{flex:none;background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font:500 12px/1 var(--mono);color:var(--sub);cursor:pointer;letter-spacing:.04em;transition:color .12s,border-color .12s,background .12s}
+.tag-filter button:hover{color:var(--ink);border-color:var(--cyan)}
+.tag-filter button.on{color:var(--cyan);border-color:var(--cyan);background:var(--cyan-soft)}
 
 /* ---------- 服务矩阵 ---------- */
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:var(--bg);min-height:0;overflow-y:auto;overflow-x:hidden;align-content:start;overscroll-behavior:contain}
@@ -397,6 +402,10 @@ button{font:inherit;color:inherit}
   .ph{padding:7px 12px;gap:8px}
   .ph h2{font-size:13px}
   .ph h2 small{display:none}
+  /* 标签多时单行横向滑动，不挤压标题也不折行占高度 */
+  .tag-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .tag-filter::-webkit-scrollbar{display:none}
+  .tag-filter button{padding:5px 8px;font-size:11px}
 
   .tiles{grid-template-columns:1fr}
   .tiles .tile:nth-child(n){border-right:0}

@@ -24,6 +24,7 @@
   var state = {
     data: null,
     filter: 'all',
+    tagFilter: null,
     loading: false,
     timer: null,
     nextPollAt: 0,
@@ -482,10 +483,42 @@
   /* ---------------- 渲染：服务矩阵 ---------------- */
 
   function matchFilter(monitor) {
+    /* 标签筛选优先：选中的标签不在服务标签里就整体排除 */
+    if (state.tagFilter && (!Array.isArray(monitor.tags) || monitor.tags.indexOf(state.tagFilter) === -1)) return false;
     if (state.filter === 'all') return true;
     if (state.filter === 'down') return monitor.status === 'DOWN' || monitor.status === 'LOOKS_DOWN';
     if (state.filter === 'up') return monitor.status === 'UP';
     return monitor.status === 'PAUSED';
+  }
+
+  /* 服务上的全部标签（按首次出现顺序去重） */
+  function tagNames() {
+    var seen = [];
+    var monitors = state.data && Array.isArray(state.data.monitors) ? state.data.monitors : [];
+    monitors.forEach(function (monitor) {
+      var tags = Array.isArray(monitor.tags) ? monitor.tags : [];
+      tags.forEach(function (tag) {
+        if (tag && seen.indexOf(tag) === -1) seen.push(tag);
+      });
+    });
+    return seen;
+  }
+
+  /* 标签筛选：点一下只看带该标签的服务，再点一下取消 */
+  function renderTagFilter() {
+    var host = $('#tag-filter');
+    if (!host) return;
+    var monitors = state.data && Array.isArray(state.data.monitors) ? state.data.monitors : [];
+    var names = tagNames();
+    if (state.tagFilter && names.indexOf(state.tagFilter) === -1) state.tagFilter = null;
+    host.innerHTML = names.map(function (tag) {
+      var count = monitors.filter(function (monitor) {
+        return Array.isArray(monitor.tags) && monitor.tags.indexOf(tag) !== -1;
+      }).length;
+      var on = state.tagFilter === tag;
+      return '<button type="button" class="' + (on ? 'on' : '') + '" data-tag="' + attr(tag) +
+        '" aria-pressed="' + on + '">' + esc(tag) + ' ' + count + '</button>';
+    }).join('');
   }
 
   function incidentCount(monitor) {
@@ -799,6 +832,7 @@
 
     renderRibbon();
     renderKpis();
+    renderTagFilter();
     renderTiles(false, { live: state.sparkLive });
     state.sparkLive = false;
     renderLog();
@@ -930,6 +964,17 @@
       updateRibbonSelection();
       renderTiles(true);
       renderLog(true);
+      return;
+    }
+
+    /* 点标签筛选：再次点击同一标签即取消 */
+    var tagBtn = event.target.closest ? event.target.closest('[data-tag]') : null;
+    if (tagBtn) {
+      tipHide();
+      var tag = tagBtn.getAttribute('data-tag');
+      state.tagFilter = state.tagFilter === tag ? null : tag;
+      renderTagFilter();
+      renderTiles(true);
       return;
     }
 
