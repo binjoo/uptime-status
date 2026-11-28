@@ -9,7 +9,7 @@
 <meta name="description" content="服务可用性监控">
 <script src="theme-init.js"></script>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
 </head>
 <body>
 <div class="console">
@@ -27,10 +27,10 @@
   </header>
 
   <section class="kpis" id="kpis" aria-live="polite">
-    <div class="kpi"><small>SERVICES · 服务总数</small><b>--</b></div>
-    <div class="kpi"><small>UP · 正常</small><b class="ok">--</b></div>
-    <div class="kpi"><small>DOWN · 故障</small><b class="dim">--</b></div>
-    <div class="kpi"><small>PAUSED · 已暂停</small><b class="dim">--</b></div>
+    <div class="kpi is-on" data-f="all" aria-pressed="true"><small>SERVICES · 服务总数</small><b>--</b></div>
+    <div class="kpi" data-f="up" aria-pressed="false"><small>UP · 正常</small><b class="ok">--</b></div>
+    <div class="kpi" data-f="down" aria-pressed="false"><small>DOWN · 故障</small><b class="dim">--</b></div>
+    <div class="kpi" data-f="paused" aria-pressed="false"><small>PAUSED · 已暂停</small><b class="dim">--</b></div>
     <div class="state"><span class="led"></span><div><b>ACQUIRING TELEMETRY · 正在获取数据</b><span>INITIALIZING</span></div></div>
   </section>
 
@@ -38,7 +38,6 @@
     <section class="matrix">
       <div class="ph">
         <h2>服务矩阵<small>SERVICE MATRIX</small></h2>
-        <div class="tabs" id="tabs"></div>
       </div>
       <div class="tiles" id="tiles"></div>
       <div class="tiles-empty" id="tiles-empty" hidden>NO SERVICES · 暂无数据</div>
@@ -90,6 +89,6 @@
 </div>
 
 <noscript><div class="noscript">此页面需要 JavaScript 才能展示监控状态。</div></noscript>
-<script src="app.js?v=47" defer></script>
+<script src="app.js?v=49" defer></script>
 </body>
 </html>

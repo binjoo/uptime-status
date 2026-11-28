@@ -423,7 +423,7 @@
     }).join('') + '</div>';
   }
 
-  /* ---------------- 渲染：顶栏 / KPI / tabs ---------------- */
+  /* ---------------- 渲染：顶栏 / KPI / 状态筛选 ---------------- */
 
   function renderRibbon() {
     var data = state.data;
@@ -458,12 +458,14 @@
 
     function kpiCard(key, label, zh, value, cls) {
       var text = pad2(value);
-      return '<div class="kpi"><small>' + label + '<span class="zh"> · ' + zh + '</span></small>' +
-        '<b class="' + cls + '" aria-label="' + attr(text) + '">' + rollValue('kpi:' + key, text) + '</b></div>';
+      var on = state.filter === key;
+      return '<button type="button" class="kpi' + (on ? ' is-on' : '') + '" data-f="' + key + '" aria-pressed="' + on + '">' +
+        '<small>' + label + '<span class="zh"> · ' + zh + '</span></small>' +
+        '<b class="' + cls + '" aria-label="' + attr(text) + '">' + rollValue('kpi:' + key, text) + '</b></button>';
     }
 
     $('#kpis').innerHTML =
-      kpiCard('total', 'SERVICES', '服务总数', o.total, '') +
+      kpiCard('all', 'SERVICES', '服务总数', o.total, '') +
       kpiCard('up', 'UP', '正常', o.up, 'ok') +
       kpiCard('down', 'DOWN', '故障', o.down, o.down ? 'bad' : 'dim') +
       kpiCard('paused', 'PAUSED', '已暂停', o.paused, 'dim') +
@@ -475,19 +477,7 @@
     live.classList.toggle('is-outage', o.status === 'outage');
   }
 
-  function renderTabs() {
-    var o = state.data.overall;
-    var defs = [
-      ['all', 'ALL', o.total],
-      ['up', 'UP', o.up],
-      ['down', 'DOWN', o.down],
-      ['paused', 'PAUSED', o.paused],
-    ];
-    $('#tabs').innerHTML = defs.map(function (item) {
-      return '<button type="button" class="' + (state.filter === item[0] ? 'on' : '') + '" data-f="' + item[0] + '">' +
-        item[1] + ' ' + pad2(item[2]) + '</button>';
-    }).join('');
-  }
+  /* 状态筛选直接做在 KPI 大数字块上（data-f），不再有单独的 tabs 行 */
 
   /* ---------------- 渲染：服务矩阵 ---------------- */
 
@@ -809,7 +799,6 @@
 
     renderRibbon();
     renderKpis();
-    renderTabs();
     renderTiles(false, { live: state.sparkLive });
     state.sparkLive = false;
     renderLog();
@@ -937,7 +926,7 @@
       tipHide();
       state.filter = tab.getAttribute('data-f');
       state.logFilter = null;
-      renderTabs();
+      renderKpis();
       updateRibbonSelection();
       renderTiles(true);
       renderLog(true);
